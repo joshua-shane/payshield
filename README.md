@@ -73,7 +73,23 @@ flowchart LR
 
 ## Results
 
-_RESULTS_PLACEHOLDER_
+PaySim sample: 1.5M rows (all 8,213 frauds), temporal 80/20 split, metrics on
+the 300k-row held-out future window at threshold 0.5:
+
+| Model | Precision | Recall | F1 | PR-AUC |
+|---|---|---|---|---|
+| Logistic Regression (balanced) | 0.096 | 0.837 | 0.172 | 0.371 |
+| **XGBoost (scale_pos_weight)** | 0.208 | **0.850** | **0.335** | 0.704 |
+| XGBoost + SMOTE | **0.210** | 0.857 | 0.337 | **0.713** |
+| Autoencoder (unsupervised) | **0.862** | 0.151 | 0.257 | 0.268 |
+
+Honest reading (and the viva answer): PaySim fraud *mimics* legitimate
+TRANSFER/CASH-OUT flows, so precision is structurally low at high recall —
+this is a triage system, not an auto-blocker. Note the **complementary
+autoencoder**: 86% precision but only 15% recall — it catches a different,
+narrower slice of anomalies than the supervised models, which is exactly why
+production stacks run both. SMOTE gives a marginal PR-AUC gain (+0.009) over
+pure cost-weighting — measured, not assumed.
 
 ## Layout
 
